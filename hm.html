@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman Game</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .hangman {
+            position: relative;
+            width: 220px;
+            height: 270px;
+            margin: 20px auto;
+        }
+
+        /* Gallows */
+        .base {
+            position: absolute;
+            width: 160px;
+            height: 5px;
+            background: black;
+            bottom: 10px;
+            left: 20px;
+        }
+
+        .pole {
+            position: absolute;
+            width: 5px;
+            height: 240px;
+            background: black;
+            bottom: 15px;
+            left: 45px;
+        }
+
+        .top {
+            position: absolute;
+            width: 120px;
+            height: 5px;
+            background: black;
+            top: 10px;
+            left: 45px;
+        }
+
+        .rope {
+            position: absolute;
+            width: 5px;
+            height: 35px;
+            background: black;
+            top: 10px;
+            left: 160px;
+        }
+
+        /* Man */
+        .part {
+            display: none;
+            position: absolute;
+        }
+
+        .part.show {
+            display: block;
+        }
+
+        .head {
+            width: 40px;
+            height: 40px;
+            border: 4px solid black;
+            border-radius: 50%;
+            top: 40px;
+            left: 143px;
+        }
+
+        .body {
+            width: 4px;
+            height: 65px;
+            background: black;
+            top: 80px;
+            left: 161px;
+        }
+
+        .la {
+            width: 40px;
+            height: 4px;
+            background: black;
+            top: 100px;
+            left: 125px;
+            transform: rotate(-30deg);
+        }
+
+        .ra {
+            width: 40px;
+            height: 4px;
+            background: black;
+            top: 100px;
+            left: 161px;
+            transform: rotate(30deg);
+        }
+
+        .ll {
+            width: 45px;
+            height: 4px;
+            background: black;
+            top: 145px;
+            left: 125px;
+            transform: rotate(-45deg);
+        }
+
+        .rl {
+            width: 45px;
+            height: 4px;
+            background: black;
+            top: 145px;
+            left: 161px;
+            transform: rotate(45deg);
+        }
+
+        .word {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px;
+        }
+
+        .letter {
+            width: 35px;
+            height: 40px;
+            border-bottom: 3px solid black;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .keyboard button {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .keyboard button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #status {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px;
+        }
+
+        #restart {
+            padding: 10px 20px;
+            border: none;
+            background: black;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .win {
+            color: green;
+        }
+
+        .lose {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Hangman Game</h1>
+
+    <div class="hangman">
+
+        <div class="base"></div>
+        <div class="pole"></div>
+        <div class="top"></div>
+        <div class="rope"></div>
+
+        <div class="part head"></div>
+        <div class="part body"></div>
+        <div class="part la"></div>
+        <div class="part ra"></div>
+        <div class="part ll"></div>
+        <div class="part rl"></div>
+
+    </div>
+
+    <div class="word" id="word"></div>
+
+    <p id="status">Guess the word!</p>
+
+    <div class="keyboard" id="keyboard"></div>
+
+    <button id="restart">Restart</button>
+
+    <script>
+const words = ["JAVASCRIPT", "COMPUTER", "PROGRAMMING", "WEBSITE", "HANGMAN", "BIRD", "ROCK", "SCISSORS", "PAPER", "GAFFE", "RALLY", "RUBY", "PYTHON", "PNEUMONOULTRAMICROSCOPICSILICOVOLCANOCONIOSIS", "SUPERCALIFRAGILISTICEXPIALIDOCIOUS", "ANTIDISESTABLISHMENTARIANISM", "QUINTUPLETS", "QUINTESSENTIAL"];
+
+const hula = document.getElementById("word");
+const keyboard = document.getElementById("keyboard");
+const status = document.getElementById("status");
+const parts = document.querySelectorAll(".part");
+const restart = document.getElementById("restart");
+
+let selectedWord;
+let wrongGuesses;
+let guessedLetters;
+let talo;
+
+function startGame() {
+
+    selectedWord = words[Math.floor(Math.random() * words.length)];
+
+    wrongGuesses = 0;
+    guessedLetters = [];
+    talo = false;
+
+    hula.innerHTML = "";
+    keyboard.innerHTML = "";
+
+    status.textContent = "Guess the word!";
+
+    status.classList.remove("win");
+    status.classList.remove("lose");
+
+    for (let i = 0; i < parts.length; i++) {
+        parts[i].classList.remove("show");
+    }
+
+    for (let i = 0; i < selectedWord.length; i++) {
+
+        let span = document.createElement("div");
+        span.classList.add("letter");
+        hula.appendChild(span);
+    }
+
+    for (let i = 65; i <= 90; i++) {
+
+        let button = document.createElement("button");
+
+        button.textContent = String.fromCharCode(i);
+
+        button.onclick = function() {
+            checkLetter(button.textContent, button);
+        };
+
+        keyboard.appendChild(button);
+    }
+}
+
+function checkLetter(letter, button) {
+
+    if (talo == true) {
+        return;
+    }
+
+    button.disabled = true;
+
+    if (selectedWord.includes(letter)) {
+        guessedLetters.push(letter);
+        let letterBoxes = document.querySelectorAll(".letter");
+
+        for (let i = 0; i < selectedWord.length; i++) {
+
+            if (selectedWord[i] == letter) {
+                letterBoxes[i].textContent = letter;
+            }
+        }
+
+        panaloba();
+
+    } else {
+
+        parts[wrongGuesses].classList.add("show");
+
+        wrongGuesses++;
+        if (wrongGuesses == parts.length) {
+
+            status.textContent = "Game Over! The word was " + selectedWord;
+            status.classList.add("lose");
+            talo = true;
+        }
+    }
+}
+
+function panaloba() {
+
+    let won = true;
+
+    for (let i = 0; i < selectedWord.length; i++) {
+
+        if (!guessedLetters.includes(selectedWord[i])) {
+            won = false;
+        }
+    }
+
+    if (won == true) {
+
+        status.textContent = "Congratulations! You won!";
+
+        status.classList.add("win");
+
+        talo = true;
+    }
+}
+
+restart.onclick = startGame;
+
+startGame();
+    </script>
+
+</body>
+</html>

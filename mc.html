@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morse Code Translator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            margin: 0;
+            padding: 30px 15px;
+            color: #222;
+        }
+
+        .container {
+            width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .taas {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #222;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        button {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .translate {
+            background: #222;
+            color: white;
+            flex: 1;
+        }
+
+        .clear {
+            background: #eee;
+            color: #222;
+        }
+
+        .copy {
+            background: #eee;
+            color: #222;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .output {
+            background: #f5f5f5;
+            min-height: 100px;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Morse Code Translator</h1>
+        <p class="taas">Convert text into Morse code and Morse code into text.</p>
+
+        <label for="input">Enter Text or Morse Code</label>
+
+        <textarea id="input" placeholder="Type something here..."></textarea>
+
+        <div class="buttons">
+            <button class="translate" onclick="t()">
+                Translate
+            </button>
+
+            <button class="clear" onclick="cleart()">
+                Clear
+            </button>
+        </div>
+
+        <label>Translation Result</label>
+
+        <div class="output" id="output">
+            Your translation will appear here...
+        </div>
+
+        <button class="copy" onclick="copy()">Copy Result</button>
+
+    </div>
+
+    <script>
+
+
+const mc = {
+    A: ".-", B: "-...", C: "-.-.", D: "-..",
+    E: ".", F: "..-.", G: "--.", H: "....",
+    I: "..", J: ".---", K: "-.-", L: ".-..",
+    M: "--", N: "-.", O: "---", P: ".--.",
+    Q: "--.-", R: ".-.", S: "...", T: "-",
+    U: "..-", V: "...-", W: ".--", X: "-..-",
+    Y: "-.--", Z: "--..",
+    0: "-----", 1: ".----", 2: "..---",
+    3: "...--", 4: "....-", 5: ".....",
+    6: "-....", 7: "--...", 8: "---..",
+    9: "----."
+};
+
+const input = document.getElementById("input");
+const output = document.getElementById("output");
+
+function t() {
+
+    let text = input.value.toUpperCase();
+    let result = "";
+
+    if (text === "") {
+        output.textContent = "Enter something first!";
+        return;
+    }
+
+    if (text.includes(".") || text.includes("-")) {
+
+        let words = text.split(" / ");
+
+        for (let i = 0; i < words.length; i++) {
+
+            let letters = words[i].split(" ");
+
+            for (let j = 0; j < letters.length; j++) {
+
+                for (let letter in mc) {
+
+                    if (mc[letter] === letters[j]) {
+                        result += letter;
+                    }
+
+                }
+
+            }
+
+            result += " ";
+        }
+
+    }
+
+    else {
+
+        for (let i = 0; i < text.length; i++) {
+
+            if (text[i] === " ") {
+                result += "/ ";
+            } else {
+
+                result += mc[text[i]] + " ";
+
+            }
+
+        }
+
+    }
+
+    output.textContent = result.trim();
+}
+
+function cleart() {
+    input.value = "";
+    output.textContent = "Your translation will appear here...";
+}
+
+function copy() {
+    navigator.clipboard.writeText(output.textContent);
+}
+
+    </script>
+
+</body>
+</html>

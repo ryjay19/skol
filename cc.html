@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3U2Z3M4n8sIDUZOT1h4pJ3pfO0Pm6tI6kLn2POQ6Q4Q&s=10">
+    <title>Currency Converter</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 350px;
+            box-shadow: 0 5px 20px #0002;
+        }
+
+        h2 {
+            text-align: center;
+            color: #85BB65;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 20px;
+            background: #85BB65;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #6d9953;
+        }
+
+        #result {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #85BB65;
+        }
+
+        #rate {
+            text-align: center;
+            color: gray;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Currency Converter</h2>
+
+        <label>Amount</label>
+        <input type="number" id="amount" placeholder="Enter amount" value="1" min="0">
+
+        <label>From</label>
+        <select id="from">
+            <option value="PHP">PHP - Philippine Peso</option>
+            <option value="USD">USD - US Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="GBP">GBP - British Pound</option>
+            <option value="KRW">KRW - South Korean Won</option>
+        </select>
+
+        <label>To</label>
+        <select id="to">
+            <option value="USD">USD - US Dollar</option>
+            <option value="PHP">PHP - Philippine Peso</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="GBP">GBP - British Pound</option>
+            <option value="KRW">KRW - South Korean Won</option>
+        </select>
+
+        <button onclick="convert()">Convert</button>
+
+        <div id="result">Result will appear here</div>
+        <p id="rate"></p>
+
+    </div>
+
+    <script>
+
+async function convert() {
+
+    let amount = parseFloat(document.getElementById("amount").value);
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+
+    let result = document.getElementById("result");
+    let rateText = document.getElementById("rate");
+
+    if (amount <= 0 || isNaN(amount)) {
+        result.innerHTML = "Enter a valid amount!";
+        return;
+    }
+
+    result.innerHTML = "Converting...";
+
+    try {
+
+        let response = await fetch(
+            "https://api.frankfurter.dev/v2/rate/" + from + "/" + to
+        );
+
+        let data = await response.json();
+
+        let converted = amount * data.rate;
+
+        result.innerHTML = converted.toFixed(2) + " " + to;
+
+        rateText.innerHTML = "1 " + from + " =  " + data.rate + " " + to;
+
+    } catch (error) {
+
+        result.innerHTML = "Something went wrong!";
+        rateText.innerHTML = "Please try again.";
+
+    }
+
+}
+    </script>
+
+</body>
+</html>
